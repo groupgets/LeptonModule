@@ -14,13 +14,6 @@ More Information
 https://groupgets.com/manufacturers/flir/products/lepton-3-5
 
 
-beagleboneblack_video
---------------
-This example is for the Beagle Bone Black board and runs a basic video feed.
-Requires the device's SPI0 tree to be exported to a slot before running.
-Steps are outlined within this directory.
-
-
 raspberrypi_capture
 --------------
 This is for the Raspberry Pi,
@@ -41,18 +34,34 @@ This is for the Raspberry Pi, see this page for more information https://github.
 
 Software modules:
 
+v4l2lepton
+----------
+This simple program will stream frames from the Lepton to a v4l2loopback device. Very useful for interacting with the Lepton in the same way you would a webcam. This was created mainly for use on Raspberry Pi with the original breakout board.
+
+Python
+--------------
+If you'd like to use the breakout board with Python on Linux, check out the pylepton project: https://github.com/groupgets/pylepton
+
+Legacy examples
+===============
+These examples live in [software/legacy](software/legacy). They are kept for reference and are not maintained or tested. See [software/legacy/README.md](software/legacy/README.md) for their status.
+
+beagleboneblack_video
+--------------
+This example is for the Beagle Bone Black board and runs a basic video feed.
+Requires the device's SPI0 tree to be exported to a slot before running.
+Steps are outlined within this directory.
+
 arduino_i2c
 --------------
 This example shows how to read the i2c ports using an Arduino.
 Note that most Arduino hardware does not have enough memory to buffer the thermal image. 80*60*2 = 9600 bytes. Some of the Arm based units will work.
-
 
 STM32F3Discovery_ChibiOS
 --------------
 Download and install ChibiOS_2.6.5 into the same directory first.
 This example takes the SPI data stream from the Lepton module, buffers it and send it out the USB VCP device.
 On the PC the binary stream of data can be parsed easily by looking for the 0xdeadbeef header on each frame.
-
 
 stm32nucleo_401re
 --------------
@@ -65,11 +74,3 @@ This super simple win32 example shows how draw the images onto the screen of a w
 edison_capture
 --------------
 This example shows how to capture a still image from the lepton using Intel Edison.
-
-v4l2lepton
-----------
-This simple program will stream frames from the Lepton to a v4l2loopback device. Very useful for interacting with the Lepton in the same way you would a webcam. This was created mainly for use on Raspberry Pi with the original breakout board.
-
-Python
---------------
-If you'd like to use the breakout board with Python on Linux, check out the pylepton project: https://github.com/groupgets/pylepton

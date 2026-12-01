@@ -1,3 +1,5 @@
+> **Legacy example, not maintained or tested.** Platform: Windows (win32), MinGW. See [../README.md](../README.md) for the status of all legacy examples.
+
 ThermalVew is a program used to read seial data from the stm32nucleo_401re example code. 
 
 The program uses the MingGW toolchain for compiling the code. You can obtain a suitable toolchain from http://www.mingw.org/ or http://tdm-gcc.tdragon.net/ - install the 32 bit version for this purpose.

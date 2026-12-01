@@ -1,3 +1,5 @@
+> **Legacy example, not maintained or tested.** Platform: STM32F3 Discovery with ChibiOS 2.6.5. See [../README.md](../README.md) for the status of all legacy examples.
+
 STM32F3Discovery_ChibiOS
 -----------
 Download and install ChibiOS_2.6.5 into the same directory first. 
