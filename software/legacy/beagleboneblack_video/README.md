@@ -1,3 +1,5 @@
+> **Legacy example, not maintained or tested.** Platform: BeagleBone Black. See [../README.md](../README.md) for the status of all legacy examples.
+
 This example is meant for BeagleBone Black.
 
 It has been tested on the OS Debian.

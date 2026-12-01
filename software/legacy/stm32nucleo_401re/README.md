@@ -1,3 +1,5 @@
+> **Legacy example, not maintained or tested.** Platform: STM32 Nucleo F401RE with mbed. See [../README.md](../README.md) for the status of all legacy examples.
+
 Links
 
 Compiler
