@@ -1,0 +1,40 @@
+name: Build Raspberry Pi examples
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (Debian ${{ matrix.debian }}, arm64)
+    # Native arm64 runner with a Debian container. Trixie is the base of
+    # current Raspberry Pi OS and Bookworm of the legacy release.
+    runs-on: ubuntu-24.04-arm
+    container: debian:${{ matrix.debian }}
+    strategy:
+      fail-fast: false
+      matrix:
+        debian: [trixie, bookworm]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install build tools and Qt 5
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential qtbase5-dev qt5-qmake
+
+      - name: Build raspberrypi_capture
+        working-directory: software/raspberrypi_capture
+        run: make && test -x raspberrypi_capture
+
+      - name: Build raspberrypi_video
+        working-directory: software/raspberrypi_video
+        run: qmake && make && test -x raspberrypi_video
+
+      - name: Build raspberrypi_qt
+        working-directory: software/raspberrypi_qt
+        run: qmake && make && test -x raspberrypi_qt
