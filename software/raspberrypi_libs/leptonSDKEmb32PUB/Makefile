@@ -34,8 +34,8 @@ ALL_OBJ=$(OUTDIR)/raspi_I2C.o $(OUTDIR)/crc16fast.o \
 	$(OUTDIR)/LEPTON_I2C_Protocol.o $(OUTDIR)/LEPTON_I2C_Service.o \
 	$(OUTDIR)/LEPTON_SDK.o $(OUTDIR)/LEPTON_SYS.o $(OUTDIR)/LEPTON_OEM.o
 
-COMPILE=gcc -fpermissive -Dlinux=1 -c  -v  -g -o "$(OUTDIR)/$(*F).o" $(CFG_INC) "$<"
-LINK=ar -rs  "$(OUTFILE)" $(OBJ)
+COMPILE=$(CC) -fpermissive -Dlinux=1 -c  -v  -g -o "$(OUTDIR)/$(*F).o" $(CFG_INC) "$<"
+LINK=$(AR) -rs  "$(OUTFILE)" $(OBJ)
 
 # Pattern rules
 $(OUTDIR)/%.o : %.c
