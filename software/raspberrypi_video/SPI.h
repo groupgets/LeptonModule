@@ -25,13 +25,13 @@
 #include <linux/types.h>
 #include <linux/spi/spidev.h>
 
-extern int spi_cs0_fd;
-extern int spi_cs1_fd;
 extern unsigned char spi_mode;
 extern unsigned char spi_bitsPerWord;
 extern unsigned int spi_speed;
 
-int SpiOpenPort(int spi_device, unsigned int spi_speed);
-int SpiClosePort(int spi_device);
+// Opens and configures an spidev device such as /dev/spidev0.0 and returns
+// its file descriptor. Exits the program if the device cannot be set up.
+int SpiOpenPort(const std::string &spi_device, unsigned int spi_speed);
+int SpiClosePort(int spi_fd);
 
 #endif

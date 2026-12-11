@@ -5,19 +5,28 @@ First enable the SPI and I2C interfaces on the Pi.
 sudo raspi-config
 ```
 
-Install the 'qt4-dev-tools' package, which allows compiling of QT applications.
+Install a compiler and the Qt development package. Either Qt 5 or Qt 6 builds it.
+
+Qt 5:
 ```
-sudo apt-get install qt4-dev-tools
+sudo apt install build-essential qtbase5-dev
 ```
 
-To build (will build any SDK dependencies as well, cd to the *LeptonModule/sofware/raspberrypi_video* folder, then run:
+Qt 6:
 ```
-qmake && make
+sudo apt install build-essential qt6-base-dev
 ```
+
+To build (will build any SDK dependencies as well), cd to the *LeptonModule/software/raspberrypi_video* folder, then run `qmake && make` for Qt 5, or `qmake6 && make` for Qt 6.
 
 To clean:
 ```
 make sdkclean && make distclean
+```
+
+To list the command-line options:
+```
+./raspberrypi_video -h
 ```
 
 ## Raspberry Pi 1,2,3, & Zero
@@ -61,9 +70,20 @@ Then run this to start the program:
 In order for the application to run properly, a Lepton camera must be attached in a specific way to the SPI, power, and ground pins of the Raspi's GPIO interface, as well as the I2C SDA/SCL pins:
 
 Lepton's GND pin should be connected to RasPi's ground.
-Lepton's CS pin should be connected to RasPi's CE1 pin.
+Lepton's CS pin should be connected to RasPi's CE0 pin (pin 24), or to CE1 (pin 26), see below.
 Lepton's MISO pin should be connected to RasPI's MISO pin.
 Lepton's CLK pin should be connected to RasPI's SCLK pin.
 Lepton's VIN pin should be connected to RasPI's 3v3 pin.
 Lepton's SDA pin should be connected to RasPI's SDA pin.
 Lepton's SCL pin should be connected to RasPI's SCL pin.
+
+The program reads from `/dev/spidev0.0` by default, which is the CE0 chip select. If CS is wired to CE1, add `-sd /dev/spidev0.1`, for example:
+```
+./raspberrypi_video -tl 3 -sd /dev/spidev0.1
+```
+
+## Troubleshooting
+
+The red square in the top-left corner of the window is drawn at startup, before any frame arrives. If it stays, no complete frame has been read from the Lepton. Check the wiring, that `-sd` matches the CS wire, and that `-tl 3` is given for a Lepton 3.x. Adding `-d 10` prints the read and sync messages to the terminal.
+
+If the SPI device reads only zeros for about a second, as it usually does when CS is wired to the other chip select, the program prints a warning to the terminal naming the device, whatever the `-d` level.

@@ -35,6 +35,10 @@ jobs:
         working-directory: software/raspberrypi_video
         run: qmake && make && test -x raspberrypi_video
 
+      - name: Test raspberrypi_video packet handling
+        working-directory: software/raspberrypi_video
+        run: make -C tests
+
       - name: Build raspberrypi_qt
         working-directory: software/raspberrypi_qt
         run: qmake && make && test -x raspberrypi_qt
