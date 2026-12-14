@@ -31,6 +31,10 @@ jobs:
         working-directory: software/raspberrypi_capture
         run: make && test -x raspberrypi_capture
 
+      - name: Test raspberrypi_capture
+        working-directory: software/raspberrypi_capture
+        run: make test
+
       - name: Build raspberrypi_video
         working-directory: software/raspberrypi_video
         run: qmake && make && test -x raspberrypi_video

@@ -16,14 +16,12 @@ https://groupgets.com/manufacturers/flir/products/lepton-3-5
 
 raspberrypi_capture
 --------------
-This is for the Raspberry Pi,
-you have to enable the spi and i2c ports first for this code to work.
+This is for the Raspberry Pi. It grabs one frame from the Lepton over SPI and saves it as a PGM file. See [software/raspberrypi_capture](software/raspberrypi_capture) for its options.
 
-1. sudo vi /etc/modules
-2. add # in front of spi-bcm2708 and ic2-dev
-3. to compile the code just run "gcc raspberry_pi_capture.c"
-4. to capture an image run "sudo ./a.out"
-5. a file called image.pgm will be created, you can use GIMP to view the image
+1. Enable SPI: run `sudo raspi-config` and select Interface Options > SPI, or make sure the line `dtparam=spi=on` is not commented out in `/boot/firmware/config.txt` and reboot.
+2. Build it: `cd software/raspberrypi_capture` and run `make`.
+3. Capture a frame: run `./raspberrypi_capture` for a Lepton 2.x or `./raspberrypi_capture -tl 3` for a Lepton 3.x. The default SPI device is `/dev/spidev0.1` (chip select CE1). If CS is wired to CE0, add `-d /dev/spidev0.0`. Use `sudo` if your user cannot open the SPI device.
+4. The frame is saved as `IMG_0000.pgm` (or the lowest unused number up to `IMG_9999.pgm`) in the current directory. You can use GIMP to view it.
 
 See the wiki page for more information: https://github.com/groupgets/LeptonModule/wiki
 
