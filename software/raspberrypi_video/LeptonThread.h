@@ -3,15 +3,18 @@
 
 #include <ctime>
 #include <stdint.h>
+#include <string>
 
 #include <QThread>
 #include <QtCore>
 #include <QPixmap>
 #include <QImage>
 
-#define PACKET_SIZE 164
+#include "VoSPI.h"
+
+#define PACKET_SIZE VOSPI_PACKET_SIZE
 #define PACKET_SIZE_UINT16 (PACKET_SIZE/2)
-#define PACKETS_PER_FRAME 60
+#define PACKETS_PER_FRAME VOSPI_PACKETS_PER_SEGMENT
 #define FRAME_SIZE_UINT16 (PACKET_SIZE_UINT16*PACKETS_PER_FRAME)
 
 class LeptonThread : public QThread
@@ -25,7 +28,9 @@ public:
   void setLogLevel(uint16_t);
   void useColormap(int);
   void useLepton(int);
+  void useSpiDevice(const std::string &);
   void useSpiSpeedMhz(unsigned int);
+  void useCrcCheck(bool);
   void setAutomaticScalingRange();
   void useRangeMinValue(uint16_t);
   void useRangeMaxValue(uint16_t);
@@ -46,7 +51,9 @@ private:
   const int *selectedColormap;
   int selectedColormapSize;
   int typeLepton;
+  std::string spiDevice;
   unsigned int spiSpeed;
+  bool checkCrc;
   bool autoRangeMin;
   bool autoRangeMax;
   uint16_t rangeMin;

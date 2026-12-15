@@ -25,8 +25,13 @@ void printUsage(char *cmd) {
                "           3 : Lepton 3.x\n"
                "               [for your reference] Please use nice command\n"
                "                 e.g. sudo nice -n 0 ./%s -tl 3\n"
-               " -ss x   SPI bus speed [MHz] (10 - 30)\n"
+               " -sd x   SPI device, to match the CS wiring\n"
+               "           /dev/spidev0.0 : CS wired to CE0 [default]\n"
+               "           /dev/spidev0.1 : CS wired to CE1\n"
+               " -ss x   SPI bus speed [MHz] (10 - 20)\n"
                "           20 : 20MHz [default]\n"
+               " -crc    check the CRC of each video packet and resync on a mismatch\n"
+               "           [default] no CRC check\n"
                " -min x  override minimum value for scaling (0 - 65535)\n"
                "           [default] automatic scaling range adjustment\n"
                "           e.g. -min 30000\n"
@@ -42,10 +47,12 @@ int main( int argc, char **argv )
 {
 	int typeColormap = 3; // colormap_ironblack
 	int typeLepton = 2; // Lepton 2.x
+	std::string spiDevice = "/dev/spidev0.0"; // CS wired to CE0
 	int spiSpeed = 20; // SPI bus speed 20MHz
 	int rangeMin = -1; //
 	int rangeMax = -1; //
 	int loglevel = 0;
+	bool checkCrc = false;
 	for(int i=1; i < argc; i++) {
 		if (strcmp(argv[i], "-h") == 0) {
 			printUsage(argv[0]);
@@ -75,12 +82,19 @@ int main( int argc, char **argv )
 				i++;
 			}
 		}
+		else if ((strcmp(argv[i], "-sd") == 0) && (i + 1 != argc)) {
+			spiDevice = argv[i + 1];
+			i++;
+		}
 		else if ((strcmp(argv[i], "-ss") == 0) && (i + 1 != argc)) {
 			int val = std::atoi(argv[i + 1]);
-			if ((10 <= val) && (val <= 30)) {
+			if ((10 <= val) && (val <= 20)) {
 				spiSpeed = val;
 				i++;
 			}
+		}
+		else if (strcmp(argv[i], "-crc") == 0) {
+			checkCrc = true;
 		}
 		else if ((strcmp(argv[i], "-min") == 0) && (i + 1 != argc)) {
 			int val = std::atoi(argv[i + 1]);
@@ -130,7 +144,9 @@ int main( int argc, char **argv )
 	thread->setLogLevel(loglevel);
 	thread->useColormap(typeColormap);
 	thread->useLepton(typeLepton);
+	thread->useSpiDevice(spiDevice);
 	thread->useSpiSpeedMhz(spiSpeed);
+	thread->useCrcCheck(checkCrc);
 	thread->setAutomaticScalingRange();
 	if (0 <= rangeMin) thread->useRangeMinValue(rangeMin);
 	if (0 <= rangeMax) thread->useRangeMaxValue(rangeMax);

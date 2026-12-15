@@ -4,7 +4,7 @@ LIBS = -lm
 CC = gcc
 CFLAGS = -g -Wall
 
-.PHONY: default all clean
+.PHONY: default all clean test
 
 default: $(TARGET)
 all: default
@@ -20,7 +20,14 @@ HEADERS = $(wildcard *.h)
 $(TARGET): $(OBJECTS)
 	$(CC) $(OBJECTS) -Wall $(LIBS) -o $@
 
+test: test/test_lepton_frame
+	./test/test_lepton_frame
+
+test/test_lepton_frame: test/test_lepton_frame.c lepton_frame.c lepton_frame.h
+	$(CC) $(CFLAGS) -I. test/test_lepton_frame.c lepton_frame.c -o $@
+
 clean:
 	-rm -f *.o
 	-rm -f $(TARGET)
+	-rm -f test/test_lepton_frame
 

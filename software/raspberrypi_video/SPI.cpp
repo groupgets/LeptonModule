@@ -1,16 +1,13 @@
 #include "SPI.h"
 
-int spi_cs0_fd = -1;
-int spi_cs1_fd = -1;
-
 unsigned char spi_mode = SPI_MODE_3;
 unsigned char spi_bitsPerWord = 8;
 unsigned int spi_speed = 10000000;
 
-int SpiOpenPort (int spi_device, unsigned int useSpiSpeed)
+int SpiOpenPort (const std::string &spi_device, unsigned int useSpiSpeed)
 {
 	int status_value = -1;
-	int *spi_cs_fd;
+	int spi_fd;
 
 
 	//----- SET SPI MODE -----
@@ -27,79 +24,63 @@ int SpiOpenPort (int spi_device, unsigned int useSpiSpeed)
 	spi_speed = useSpiSpeed;				//1000000 = 1MHz (1uS per bit)
 
 
-	if (spi_device)
-		spi_cs_fd = &spi_cs1_fd;
-	else
-		spi_cs_fd = &spi_cs0_fd;
+	spi_fd = open(spi_device.c_str(), O_RDWR);
 
-
-	if (spi_device)
-		*spi_cs_fd = open(std::string("/dev/spidev0.1").c_str(), O_RDWR);
-	else
-		*spi_cs_fd = open(std::string("/dev/spidev0.0").c_str(), O_RDWR);
-
-	if (*spi_cs_fd < 0)
+	if (spi_fd < 0)
 	{
-		perror("Error - Could not open SPI device");
+		perror(("Error - Could not open SPI device " + spi_device).c_str());
 		exit(1);
 	}
 
-	status_value = ioctl(*spi_cs_fd, SPI_IOC_WR_MODE, &spi_mode);
+	status_value = ioctl(spi_fd, SPI_IOC_WR_MODE, &spi_mode);
 	if(status_value < 0)
 	{
 		perror("Could not set SPIMode (WR)...ioctl fail");
 		exit(1);
 	}
 
-	status_value = ioctl(*spi_cs_fd, SPI_IOC_RD_MODE, &spi_mode);
+	status_value = ioctl(spi_fd, SPI_IOC_RD_MODE, &spi_mode);
 	if(status_value < 0)
 	{
 		perror("Could not set SPIMode (RD)...ioctl fail");
 		exit(1);
 	}
 
-	status_value = ioctl(*spi_cs_fd, SPI_IOC_WR_BITS_PER_WORD, &spi_bitsPerWord);
+	status_value = ioctl(spi_fd, SPI_IOC_WR_BITS_PER_WORD, &spi_bitsPerWord);
 	if(status_value < 0)
 	{
 		perror("Could not set SPI bitsPerWord (WR)...ioctl fail");
 		exit(1);
 	}
 
-	status_value = ioctl(*spi_cs_fd, SPI_IOC_RD_BITS_PER_WORD, &spi_bitsPerWord);
+	status_value = ioctl(spi_fd, SPI_IOC_RD_BITS_PER_WORD, &spi_bitsPerWord);
 	if(status_value < 0)
 	{
 		perror("Could not set SPI bitsPerWord(RD)...ioctl fail");
 		exit(1);
 	}
 
-	status_value = ioctl(*spi_cs_fd, SPI_IOC_WR_MAX_SPEED_HZ, &spi_speed);
+	status_value = ioctl(spi_fd, SPI_IOC_WR_MAX_SPEED_HZ, &spi_speed);
 	if(status_value < 0)
 	{
 		perror("Could not set SPI speed (WR)...ioctl fail");
 		exit(1);
 	}
 
-	status_value = ioctl(*spi_cs_fd, SPI_IOC_RD_MAX_SPEED_HZ, &spi_speed);
+	status_value = ioctl(spi_fd, SPI_IOC_RD_MAX_SPEED_HZ, &spi_speed);
 	if(status_value < 0)
 	{
 		perror("Could not set SPI speed (RD)...ioctl fail");
 		exit(1);
 	}
-	return(status_value);
+	return(spi_fd);
 }
 
-int SpiClosePort(int spi_device)
+int SpiClosePort(int spi_fd)
 {
-		int status_value = -1;
-	int *spi_cs_fd;
+	int status_value = -1;
 
-	if (spi_device)
-		spi_cs_fd = &spi_cs1_fd;
-	else
-		spi_cs_fd = &spi_cs0_fd;
-
-
-	status_value = close(*spi_cs_fd);
+	status_value = close(spi_fd);
 	if(status_value < 0)
 	{
 		perror("Error - Could not close SPI device");

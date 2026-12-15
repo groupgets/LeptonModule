@@ -5,12 +5,11 @@
 #include "Palettes.h"
 #include "SPI.h"
 #include "Lepton_I2C.h"
+#include "VoSPI.h"
 
-#define PACKET_SIZE 164
-#define PACKET_SIZE_UINT16 (PACKET_SIZE/2)
-#define PACKETS_PER_FRAME 60
-#define FRAME_SIZE_UINT16 (PACKET_SIZE_UINT16*PACKETS_PER_FRAME)
 #define FPS 27;
+// About one second of all-zero packets, with the 1 ms sleep after each one
+#define ALL_ZERO_HINT_PACKETS 1000
 
 LeptonThread::LeptonThread() : QThread()
 {
@@ -28,7 +27,11 @@ LeptonThread::LeptonThread() : QThread()
 	myImageHeight = 60;
 
 	//
+	spiDevice = "/dev/spidev0.0"; // CS wired to CE0
 	spiSpeed = 20 * 1000 * 1000; // SPI bus speed 20MHz
+
+	//
+	checkCrc = false;
 
 	// min/max value for scaling
 	autoRangeMin = true;
@@ -81,9 +84,19 @@ void LeptonThread::useLepton(int newTypeLepton)
 	}
 }
 
+void LeptonThread::useSpiDevice(const std::string &newSpiDevice)
+{
+	spiDevice = newSpiDevice;
+}
+
 void LeptonThread::useSpiSpeedMhz(unsigned int newSpiSpeed)
 {
 	spiSpeed = newSpiSpeed * 1000 * 1000;
+}
+
+void LeptonThread::useCrcCheck(bool newCheckCrc)
+{
+	checkCrc = newCheckCrc;
 }
 
 void LeptonThread::setAutomaticScalingRange()
@@ -117,43 +130,64 @@ void LeptonThread::run()
 	float scale = 255/diff;
 	uint16_t n_wrong_segment = 0;
 	uint16_t n_zero_value_drop_frame = 0;
+	VoSPISegmentReader reader(result, typeLepton == 3, checkCrc);
+	VoSPIFrameAssembler assembler;
 
 	//open spi port
-	SpiOpenPort(0, spiSpeed);
+	int spiFd = SpiOpenPort(spiDevice, spiSpeed);
 
 	while(true) {
 
-		//read data packets from lepton over SPI
+		//read data packets from lepton over SPI until one Lepton 2 frame or
+		//one Lepton 3 segment is complete
 		int resets = 0;
-		int segmentNumber = -1;
-		for(int j=0;j<PACKETS_PER_FRAME;j++) {
-			//if it's a drop packet, reset j to 0, set to -1 so he'll be at 0 again loop
-			read(spi_cs0_fd, result+sizeof(uint8_t)*PACKET_SIZE*j, sizeof(uint8_t)*PACKET_SIZE);
-			int packetNumber = result[j*PACKET_SIZE+1];
-			if(packetNumber != j) {
-				j = -1;
+		VoSPISegmentReader::Result readResult;
+		do {
+			read(spiFd, reader.nextPacket(), sizeof(uint8_t)*PACKET_SIZE);
+			readResult = reader.accept();
+			if (readResult == VoSPISegmentReader::CrcError) {
+				//the datasheet recommends a resync after a CRC error:
+				//deassert /CS and idle the clock for more than 185 msec
+				log_message(10, "[ERROR] CRC mismatch, resynchronizing");
+				usleep(200000);
+				assembler.reset();
+				continue;
+			}
+			if (readResult == VoSPISegmentReader::AllZero) {
+				//nothing is driving the bus: most likely the device is not the
+				//chip select the Lepton's CS is wired to. Say so once per run of
+				//zeros, whatever the log level.
+				if (reader.allZeroPackets() == ALL_ZERO_HINT_PACKETS) {
+					std::cerr << "[WARNING] " << spiDevice << " reads only zeros, so no data is arriving from the Lepton." << std::endl
+					          << "  Check that the Lepton's CS is wired to the chip select for this device" << std::endl
+					          << "  (CE0, pin 24, for /dev/spidev0.0; CE1, pin 26, for /dev/spidev0.1)," << std::endl
+					          << "  or pass -sd with the device that matches the wiring." << std::endl;
+				}
+				assembler.reset();
+				usleep(1000);
+				continue;
+			}
+			if (readResult == VoSPISegmentReader::Restarted) {
+				log_message(10, "[WARNING] Packet 0 in the middle of a segment, starting over");
+				continue;
+			}
+			if ((readResult == VoSPISegmentReader::Waiting) || (readResult == VoSPISegmentReader::LostSync)) {
 				resets += 1;
 				usleep(1000);
 				//Note: we've selected 750 resets as an arbitrary limit, since there should never be 750 "null" packets between two valid transmissions at the current poll rate
 				//By polling faster, developers may easily exceed this count, and the down period between frames may then be flagged as a loss of sync
 				if(resets == 750) {
-					SpiClosePort(0);
+					SpiClosePort(spiFd);
 					lepton_reboot();
 					n_wrong_segment = 0;
 					n_zero_value_drop_frame = 0;
+					reader.reset();
+					assembler.reset();
 					usleep(750000);
-					SpiOpenPort(0, spiSpeed);
-				}
-				continue;
-			}
-			if ((typeLepton == 3) && (packetNumber == 20)) {
-				segmentNumber = (result[j*PACKET_SIZE] >> 4) & 0x0f;
-				if ((segmentNumber < 1) || (4 < segmentNumber)) {
-					log_message(10, "[ERROR] Wrong segment number " + std::to_string(segmentNumber));
-					break;
+					spiFd = SpiOpenPort(spiDevice, spiSpeed);
 				}
 			}
-		}
+		} while (readResult != VoSPISegmentReader::SegmentDone);
 		if(resets >= 30) {
 			log_message(3, "done reading, resets: " + std::to_string(resets));
 		}
@@ -163,7 +197,15 @@ void LeptonThread::run()
 		int iSegmentStart = 1;
 		int iSegmentStop;
 		if (typeLepton == 3) {
-			if ((segmentNumber < 1) || (4 < segmentNumber)) {
+			//every segment is read out in full, including the invalid ones
+			//(segment number 0) that follow each valid frame; those are dropped here
+			int segmentNumber = reader.segmentNumber();
+			VoSPIFrameAssembler::Result segmentResult = assembler.add(segmentNumber);
+			if (segmentResult == VoSPIFrameAssembler::InvalidSegment) {
+				continue;
+			}
+			if (segmentResult == VoSPIFrameAssembler::BadSegment) {
+				log_message(10, "[ERROR] Wrong segment number " + std::to_string(segmentNumber));
 				n_wrong_segment++;
 				if ((n_wrong_segment % 12) == 0) {
 					log_message(5, "[WARNING] Got wrong segment number continuously " + std::to_string(n_wrong_segment) + " times");
@@ -177,7 +219,7 @@ void LeptonThread::run()
 
 			//
 			memcpy(shelf[segmentNumber - 1], result, sizeof(uint8_t) * PACKET_SIZE*PACKETS_PER_FRAME);
-			if (segmentNumber != 4) {
+			if (segmentResult != VoSPIFrameAssembler::FrameComplete) {
 				continue;
 			}
 			iSegmentStop = 4;
@@ -189,7 +231,7 @@ void LeptonThread::run()
 
 		if ((autoRangeMin == true) || (autoRangeMax == true)) {
 			if (autoRangeMin == true) {
-				maxValue = 65535;
+				minValue = 65535;
 			}
 			if (autoRangeMax == true) {
 				maxValue = 0;
@@ -270,7 +312,7 @@ void LeptonThread::run()
 	}
 	
 	//finally, close SPI port just bcuz
-	SpiClosePort(0);
+	SpiClosePort(spiFd);
 }
 
 void LeptonThread::performFFC() {
