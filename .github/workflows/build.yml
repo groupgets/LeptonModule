@@ -35,6 +35,14 @@ jobs:
         working-directory: software/raspberrypi_capture
         run: make test
 
+      - name: Build raspberrypi_radiometry
+        working-directory: software/raspberrypi_radiometry
+        run: make && test -x raspberrypi_radiometry
+
+      - name: Test raspberrypi_radiometry
+        working-directory: software/raspberrypi_radiometry
+        run: make test
+
       - name: Build raspberrypi_video
         working-directory: software/raspberrypi_video
         run: qmake && make && test -x raspberrypi_video
@@ -43,6 +51,6 @@ jobs:
         working-directory: software/raspberrypi_video
         run: make -C tests
 
-      - name: Build raspberrypi_qt
-        working-directory: software/raspberrypi_qt
-        run: qmake && make && test -x raspberrypi_qt
+      - name: Build v4l2lepton
+        working-directory: software/v4l2lepton
+        run: make && test -x v4l2lepton
