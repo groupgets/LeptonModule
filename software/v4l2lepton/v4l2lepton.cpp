@@ -164,7 +164,7 @@ void usage(char *exec)
     printf("Usage: %s [options]\n"
            "Options:\n"
            "  -d | --device name       Use name as spidev device "
-               "(/dev/spidev0.1 by default)\n"
+               "(/dev/spidev0.0 by default)\n"
            "  -h | --help              Print this message\n"
            "  -v | --video name        Use name as v4l2loopback device "
                "(%s by default)\n"

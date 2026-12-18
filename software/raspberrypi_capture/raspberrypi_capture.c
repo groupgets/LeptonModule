@@ -46,7 +46,7 @@ static void pabort(const char *s)
 	abort();
 }
 
-static const char *device = "/dev/spidev0.1";
+static const char *device = "/dev/spidev0.0";
 static uint8_t mode;
 static uint8_t bits = 8;
 static uint32_t speed = 16000000;
@@ -138,10 +138,10 @@ static void print_usage(const char *cmdname)
 	printf("Usage: %s [OPTION]...\n"
 	       "Grabs one frame from the Lepton and saves it as IMG_nnnn.pgm\n"
 	       " -h      display this help and exit\n"
-	       " -d dev  SPI device [default: /dev/spidev0.1]\n"
+	       " -d dev  SPI device [default: /dev/spidev0.0]\n"
 	       " -tl x   select type of Lepton\n"
-	       "           2 : Lepton 2.x, 80x60 [default]\n"
-	       "           3 : Lepton 3.x, 160x120\n"
+	       "           2 : Lepton 2.x, 80x60\n"
+	       "           3 : Lepton 3.x, 160x120 [default]\n"
 	       "", cmdname);
 }
 
@@ -150,7 +150,7 @@ int main(int argc, char *argv[])
 	int ret = 0;
 	int fd;
 	int i;
-	int lepton_type = 2;
+	int lepton_type = 3;
 	time_t start;
 	enum lepton_feed_result result;
 

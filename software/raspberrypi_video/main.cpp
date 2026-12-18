@@ -21,10 +21,10 @@ void printUsage(char *cmd) {
                "           2 : grayscale\n"
                "           3 : ironblack [default]\n"
                " -tl x   select type of Lepton\n"
-               "           2 : Lepton 2.x [default]\n"
-               "           3 : Lepton 3.x\n"
+               "           2 : Lepton 2.x\n"
+               "           3 : Lepton 3.x [default]\n"
                "               [for your reference] Please use nice command\n"
-               "                 e.g. sudo nice -n 0 ./%s -tl 3\n"
+               "                 e.g. sudo nice -n 0 ./%s\n"
                " -sd x   SPI device, to match the CS wiring\n"
                "           /dev/spidev0.0 : CS wired to CE0 [default]\n"
                "           /dev/spidev0.1 : CS wired to CE1\n"
@@ -46,7 +46,7 @@ void printUsage(char *cmd) {
 int main( int argc, char **argv )
 {
 	int typeColormap = 3; // colormap_ironblack
-	int typeLepton = 2; // Lepton 2.x
+	int typeLepton = 3; // Lepton 3.x
 	std::string spiDevice = "/dev/spidev0.0"; // CS wired to CE0
 	int spiSpeed = 20; // SPI bus speed 20MHz
 	int rangeMin = -1; //
@@ -77,7 +77,7 @@ int main( int argc, char **argv )
 		}
 		else if ((strcmp(argv[i], "-tl") == 0) && (i + 1 != argc)) {
 			int val = std::atoi(argv[i + 1]);
-			if (val == 3) {
+			if ((val == 2) || (val == 3)) {
 				typeLepton = val;
 				i++;
 			}

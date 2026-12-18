@@ -30,7 +30,7 @@ body:
     attributes:
       label: "Your setup"
       description: "Whatever you know of: Raspberry Pi model, OS, the example you ran with its flags, and which pin CS is wired to."
-      placeholder: "Pi 4, bookworm, raspberrypi_video -tl 3, CS on CE0"
+      placeholder: "Pi 4, bookworm, raspberrypi_video, CS on CE0"
     validations:
       required: true
   - type: textarea

@@ -25,5 +25,5 @@ To Run v4l2lepton:
 
     ./v4l2lepton -v /dev/videoX -d /dev/spidevY.Z
 
-If spidev device is not given /dev/spidev0.1 will be used by default.  
+If spidev device is not given /dev/spidev0.0 will be used by default.  
 You can confirm that the stream is working by using something like VLC Media Player and opening /dev/videoX as a capture device. Anything that can interface with v4l2 devices can use it though.

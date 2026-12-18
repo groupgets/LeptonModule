@@ -2,4 +2,4 @@
 
 arduino_i2c
 -----------
-Reads the Lepton over I2C with an Arduino (`Lepton.ino`). Most Arduino boards do not have enough memory to buffer a thermal frame.
+Sends commands to the Lepton over I2C and reads VoSPI packets over SPI with an Arduino (`Lepton.ino`). It does not assemble a frame: a Lepton 2.x frame is 9600 bytes, more RAM than many Arduino boards have.
