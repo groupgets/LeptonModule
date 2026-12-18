@@ -1,3 +1,67 @@
+# LeptonModule
+
+Example code and hardware files for the FLIR Lepton longwave infrared (LWIR) camera module on a breakout board. The examples read video from the Lepton over SPI (VoSPI) on a Raspberry Pi.
+
+The Lepton 2.0 and 2.5 have 80 x 60 pixels, and the Lepton 3.0 and 3.5 have 160 x 120 pixels. The Lepton 2.5 and 3.5 are radiometric: they can output a temperature for each pixel. FLIR gives their typical accuracy as the greater of ±5 °C or 5% in high gain mode.
+
+## Related repositories
+
+- [pylepton](https://github.com/groupgets/pylepton): Python library for capturing images from a FLIR Lepton over SPI, for example on a Raspberry Pi.
+- [PureThermal-UVC-Capture](https://github.com/groupgets/PureThermal-UVC-Capture): examples for capturing from a PureThermal board over USB in your own code, on Linux, Windows and macOS.
+- [GetThermal](https://github.com/groupgets/GetThermal): thermal camera viewer application for PureThermal boards over USB.
+
+## Examples
+
+| Example | What it does | Lepton | Build |
+|---|---|---|---|
+| [raspberrypi_video](software/raspberrypi_video) | Live video in a Qt window, with a button to run a flat field correction (FFC) over I2C | 3.x (default), 2.x with `-tl 2` | `qmake && make` (Qt 5) or `qmake6 && make` (Qt 6) |
+| [raspberrypi_capture](software/raspberrypi_capture) | Saves one frame as a PGM file | 3.x (default), 2.x with `-tl 2` | `make` |
+| [raspberrypi_radiometry](software/raspberrypi_radiometry) | Prints the minimum, maximum and center temperatures of one frame in °C, plus the Lepton's radiometry, FFC and shutter settings | 3.x (default), 2.x with `-tl 2`; temperatures need a 2.5 or 3.5 | `make` |
+| [v4l2lepton](software/v4l2lepton) | Streams frames to a v4l2loopback video device, so other programs can open the Lepton like a webcam | 2.x only | `make` |
+
+[raspberrypi_libs](software/raspberrypi_libs) holds the FLIR Lepton SDK, which raspberrypi_video and raspberrypi_radiometry use for I2C commands. The raspberrypi_video, raspberrypi_radiometry and v4l2lepton builds compile it.
+
+Each example's README has its options and setup steps.
+
+Older examples for other boards (BeagleBone Black, Intel Edison, STM32, Arduino, Windows) and two older Raspberry Pi programs are kept in [software/legacy](software/legacy). They are not maintained or tested. See [software/legacy/README.md](software/legacy/README.md) for their status.
+
+## Quick start on a Raspberry Pi
+
+1. Set up the Pi as in the [Raspberry Pi setup guide](docs/raspberry-pi-setup.md).
+2. Install a compiler and Qt 5:
+   ```
+   sudo apt install build-essential qtbase5-dev
+   ```
+3. Build raspberrypi_video:
+   ```
+   cd software/raspberrypi_video
+   qmake && make
+   ```
+4. Run it:
+   ```
+   ./raspberrypi_video
+   ```
+   For a Lepton 2.x, add `-tl 2`. On a Raspberry Pi 4, set the CPU governor to `performance` first (see [Lepton 3.x on a Raspberry Pi 4 falls behind](docs/troubleshooting.md#lepton-3x-on-a-raspberry-pi-4-falls-behind)).
+
+## Documentation
+
+- [hardware/LeptonBreakout](hardware/LeptonBreakout): breakout board schematic (PDF) and 3D model (STEP).
+- [hardware/LeptonMicroBreakout](hardware/LeptonMicroBreakout): PureThermal Micro Breakout Board datasheet, dimensional drawing, KiCad symbol and footprint, and 3D model.
+- FLIR Lepton 3.5 at GroupGets: https://groupgets.com/products/flir-lepton-3-5
+- [docs/lepton_interface_design_document.pdf](docs/lepton_interface_design_document.pdf): FLIR's Lepton Software Interface Description Document (110-0144-04 Rev 303), which describes the software commands a host can send to Lepton 1.5, 1.6, 2.0, 2.5, 3.0 and 3.5 modules.
+- [docs/raspberry-pi-setup.md](docs/raspberry-pi-setup.md): setting up a Raspberry Pi: enabling SPI and I2C, SPI device permissions, wiring the breakout board, and the SPI device each example opens.
+- [docs/radiometry-and-ffc.md](docs/radiometry-and-ffc.md): reading temperatures from a Lepton 2.5 or 3.5, the spotmeter, flat field correction (FFC), the shutter position, and the Lepton 3.x resolution.
+- [docs/troubleshooting.md](docs/troubleshooting.md): which GroupGets Lepton repository fits your hardware, where to read about temperatures and FFC, and common problems over SPI and over USB.
+- [docs/tested-hardware.md](docs/tested-hardware.md): the Raspberry Pi models, operating systems, Lepton models and chip selects the LeptonModule examples and pylepton were run on.
+
+## Troubleshooting
+
+For hardware and setup problems, see [FLIR Lepton: compatibility and troubleshooting](docs/troubleshooting.md). For raspberrypi_video, including a red square that stays in the window, see the [raspberrypi_video README](software/raspberrypi_video/README.md#troubleshooting).
+
+## License
+
+This repository is released under the BSD 2-Clause License, see [`LICENSE`](LICENSE). Some files carry their own copyright headers, such as the FLIR Lepton SDK in `software/raspberrypi_libs`.
+
 Important Note
 ============
 GroupGets does not provide coding, firmware, or software support of any kind and will not respond to related requests. All software and firmware provided by GroupGets are offered solely as examples or potential starting points. These repositories may be outdated and are not guaranteed to function as intended.
@@ -5,70 +69,3 @@ GroupGets does not provide coding, firmware, or software support of any kind and
 We do not accept returns or offer replacements due to issues related to software, firmware, or code compatibility.
 
 The software is provided "AS IS", without warranty of any kind, express or implied, including but not limited to the warranties of merchantability, fitness for a particular purpose and non-infringement. In no event shall the authors or copyright holders be liable for any claim, damages, or other liability, whether in an action of contract, tort, or otherwise, arising from, out of, or in connection with the software or the use or other dealings in the software.
-
-LeptonModule
-============
-The FLIR Lepton™ is the most compact longwave infrared (LWIR) sensor available as an OEM product. The Lepton 2.x camera cores has a resolution of 80 × 60 pixels and the newer Lepton 3.x camera cores have a resolution of 160 x 120 pixels respectively. The Lepton 2.5 and 3.5 are both also radiometric which means they can output a factory-calibrated temperature value for all pixels in a frame irrespective of the camera temperature with an accuracy of +/-5˚C. Lepton contains a breakthrough lens fabricated in wafer form, along with a microbolometer focal plane array (FPA) and advanced thermal image processing.
-
-More Information
-https://groupgets.com/manufacturers/flir/products/lepton-3-5
-
-
-raspberrypi_capture
---------------
-This is for the Raspberry Pi. It grabs one frame from the Lepton over SPI and saves it as a PGM file. See [software/raspberrypi_capture](software/raspberrypi_capture) for its options.
-
-1. Enable SPI: run `sudo raspi-config` and select Interface Options > SPI, or make sure the line `dtparam=spi=on` is not commented out in `/boot/firmware/config.txt` and reboot.
-2. Build it: `cd software/raspberrypi_capture` and run `make`.
-3. Capture a frame: run `./raspberrypi_capture` for a Lepton 2.x or `./raspberrypi_capture -tl 3` for a Lepton 3.x. The default SPI device is `/dev/spidev0.1` (chip select CE1). If CS is wired to CE0, add `-d /dev/spidev0.0`. Use `sudo` if your user cannot open the SPI device.
-4. The frame is saved as `IMG_0000.pgm` (or the lowest unused number up to `IMG_9999.pgm`) in the current directory. You can use GIMP to view it.
-
-See the wiki page for more information: https://github.com/groupgets/LeptonModule/wiki
-
-raspberrypi_video
---------------
-This is for the Raspberry Pi, see this page for more information https://github.com/groupgets/LeptonModule/tree/master/software/raspberrypi_video
-
-
-Software modules:
-
-v4l2lepton
-----------
-This simple program will stream frames from the Lepton to a v4l2loopback device. Very useful for interacting with the Lepton in the same way you would a webcam. This was created mainly for use on Raspberry Pi with the original breakout board.
-
-Python
---------------
-If you'd like to use the breakout board with Python on Linux, check out the pylepton project: https://github.com/groupgets/pylepton
-
-Legacy examples
-===============
-These examples live in [software/legacy](software/legacy). They are kept for reference and are not maintained or tested. See [software/legacy/README.md](software/legacy/README.md) for their status.
-
-beagleboneblack_video
---------------
-This example is for the Beagle Bone Black board and runs a basic video feed.
-Requires the device's SPI0 tree to be exported to a slot before running.
-Steps are outlined within this directory.
-
-arduino_i2c
---------------
-This example shows how to read the i2c ports using an Arduino.
-Note that most Arduino hardware does not have enough memory to buffer the thermal image. 80*60*2 = 9600 bytes. Some of the Arm based units will work.
-
-STM32F3Discovery_ChibiOS
---------------
-Download and install ChibiOS_2.6.5 into the same directory first.
-This example takes the SPI data stream from the Lepton module, buffers it and send it out the USB VCP device.
-On the PC the binary stream of data can be parsed easily by looking for the 0xdeadbeef header on each frame.
-
-stm32nucleo_401re
---------------
-This example shows how to read stream photos at the rate of about 1 every 2 seconds from the $10 STM32nucleo 401 RE development board. This example uses the mbed toolchain, an extremely simple to use web based IDE.
-
-ThermalView
---------------
-This super simple win32 example shows how draw the images onto the screen of a windows computer. This software is compiled using MinGW toolchain.  
-
-edison_capture
---------------
-This example shows how to capture a still image from the lepton using Intel Edison.

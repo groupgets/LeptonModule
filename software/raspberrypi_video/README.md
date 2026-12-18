@@ -1,4 +1,4 @@
-This example is meant for Raspberry Pi, Pi2, Pi3, PiZero, & Pi4 and has been tested with Raspbian.
+For the Raspberry Pi models and OS versions this example has been tested on, see [Tested hardware](../../docs/tested-hardware.md#leptonmodule-examples).
 
 First enable the SPI and I2C interfaces on the Pi.
 ```
@@ -34,13 +34,13 @@ To list the command-line options:
 ### Lepton 2.x
 To run the program while still in the raspberrypi_video directory, using a FLIR Lepton 2.x camera core use the following code:
 ```
-./raspberrypi_video
+./raspberrypi_video -tl 2
 ```
 
 ### Lepton 3.x
 To run the program while still in the raspberrypi_video directory, using a FLIR Lepton 3.x camera core use the following code:
 ```
-./raspberrypi_video -tl 3
+./raspberrypi_video
 ```
 
 ## Raspberry Pi 4
@@ -52,7 +52,7 @@ sudo sh -c "echo performance > /sys/devices/system/cpu/cpufreq/policy0/scaling_g
 ```
 Then run this to start the program:
 ```
-./raspberrypi_video
+./raspberrypi_video -tl 2
 ```
 
 ### Lepton 3.x
@@ -62,7 +62,7 @@ sudo sh -c "echo performance > /sys/devices/system/cpu/cpufreq/policy0/scaling_g
 ```
 Then run this to start the program:
 ```
-./raspberrypi_video -tl 3
+./raspberrypi_video
 ```
 
 ----
@@ -79,11 +79,11 @@ Lepton's SCL pin should be connected to RasPI's SCL pin.
 
 The program reads from `/dev/spidev0.0` by default, which is the CE0 chip select. If CS is wired to CE1, add `-sd /dev/spidev0.1`, for example:
 ```
-./raspberrypi_video -tl 3 -sd /dev/spidev0.1
+./raspberrypi_video -sd /dev/spidev0.1
 ```
 
 ## Troubleshooting
 
-The red square in the top-left corner of the window is drawn at startup, before any frame arrives. If it stays, no complete frame has been read from the Lepton. Check the wiring, that `-sd` matches the CS wire, and that `-tl 3` is given for a Lepton 3.x. Adding `-d 10` prints the read and sync messages to the terminal.
+The red square in the top-left corner of the window is drawn at startup, before any frame arrives. If it stays, no complete frame has been read from the Lepton. Check the wiring, that `-sd` matches the CS wire, and that `-tl 2` is given for a Lepton 2.x and left out for a Lepton 3.x. Adding `-d 10` prints the read and sync messages to the terminal.
 
 If the SPI device reads only zeros for about a second, as it usually does when CS is wired to the other chip select, the program prints a warning to the terminal naming the device, whatever the `-d` level.
